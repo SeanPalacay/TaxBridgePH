@@ -1,0 +1,11 @@
+# Environment variables
+.env
+.env.local
+
+# Drizzle
+drizzle/
+
+# Build output
+dist/
+*.tsbuildinfo
+

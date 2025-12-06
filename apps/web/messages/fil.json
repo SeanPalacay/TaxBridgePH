@@ -1,0 +1,45 @@
+{
+  "Settings": {
+    "title": "Mga Setting",
+    "subtitle": "Pamahalaan ang iyong mga kagustuhan at configuration ng system",
+    "tabs": {
+      "notifications": "Mga Notification",
+      "language": "Wika at Lokalisasyon",
+      "system": "Mga Default ng System"
+    },
+    "notifications": {
+      "title": "Mga Kagustuhan sa Notification",
+      "deadline_warning": "Babala sa Deadline (48hr)",
+      "deadline_warning_desc": "Alertuhan ako kapag ang mga invoice ay malapit na sa 72-oras na deadline",
+      "transmission_failure": "Pagkabigo ng Transmission",
+      "transmission_failure_desc": "Alertuhan ako kapag nabigo ang transmission sa BIR",
+      "key_expiry": "Pag-expire ng Key",
+      "key_expiry_desc": "Alertuhan ako kapag malapit nang mag-expire ang signing keys",
+      "channels": "Mga Channel ng Notification",
+      "email": "Email",
+      "in_app": "Sa App",
+      "sms": "SMS",
+      "save": "I-save ang mga Kagustuhan"
+    },
+    "language": {
+      "title": "Wika at Lokalisasyon",
+      "select_language": "Pumili ng Wika",
+      "english": "Ingles",
+      "filipino": "Filipino",
+      "timezone": "Timezone",
+      "apply": "Ilapat ang mga Pagbabago"
+    },
+    "system": {
+      "title": "Mga Default ng System (Admin Lamang)",
+      "branch_code": "Default Branch Code",
+      "tax_code": "Default Tax Code",
+      "concurrency": "BullMQ Concurrency Limit",
+      "bir_endpoint": "BIR API Endpoint Override",
+      "bir_endpoint_placeholder": "Iwanang blangko para sa production endpoint",
+      "sandbox_mode": "Sandbox Mode",
+      "save": "I-save ang mga System Settings"
+    }
+  }
+}
+
+

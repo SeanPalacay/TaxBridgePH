@@ -1,0 +1,58 @@
+---
+alwaysApply: true
+---
+
+Project Context: TaxBridge PH (Hybrid Monorepo)
+
+Architecture Overview
+
+Monorepo Manager: Turborepo + pnpm workspaces.
+
+Frontend (apps/web): Next.js 15 (App Router), Shadcn/UI, Tailwind v4, Supabase Auth (Client).
+
+Backend (apps/api): NestJS, Drizzle ORM (Postgres), BullMQ (Redis), Passport-JWT.
+
+Database Package (packages/db): Shared Drizzle schema, migrations, and connection client.
+
+Shared Logic (packages/shared): Zod schemas (for validation) and TypeScript interfaces (DTOs).
+
+Critical Development Rules (The "Vibe Code" Protocol)
+The "Shared-First" Mandate:
+
+NEVER create a DTO or Interface inside apps/api or apps/web first.
+
+ALWAYS define the Zod schema in packages/shared first.
+
+Export the inferred TypeScript type from the shared package.
+
+Reason: Ensures Frontend and Backend never drift out of sync.
+
+Database Access:
+
+The Drizzle schema lives in packages/db/src/schema.ts.
+
+The Backend (apps/api) imports the schema from @repo/db.
+
+NEVER write raw SQL. Use the Drizzle Query Builder.
+
+Regulatory Compliance (BIR EIS - Non-Negotiable):
+
+Cryptography: All JSON payloads must be signed using RS256 (JWS). Never use HS256.
+
+Precision: Monetary values (amount, vat) must be stored as decimal(12,2) and handled as strings/BigNums in JS to prevent floating-point errors.
+
+Timeliness: The system must track issueDate. If Date.now() > issueDate + 3 days, flag as "Late Transmission".
+
+Tech Stack Specifics:
+
+NestJS: Use "Module-Service-Controller" pattern. Use Dependency Injection for everything.
+
+Next.js: Use Server Components by default. Use Client Components ('use client') only for interactivity.
+
+Auth: The Frontend handles Login (Supabase). The Backend verifies the JWT using passport-jwt + jwks-rsa.
+
+Error Handling:
+
+Backend must return standard HTTP errors (e.g., throw new BadRequestException()).
+
+Frontend must use toast notifications for user feedback.

@@ -1,0 +1,177 @@
+# TaxBridge PH - Docker Compose Configuration
+# Version: 2.0 (Hybrid Architecture)
+# 
+# Usage:
+#   Development:  docker-compose up -d
+#   Production:   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   Logs:         docker-compose logs -f api
+#   Stop:         docker-compose down
+
+version: '3.8'
+
+services:
+  # ==============================================
+  # PostgreSQL Database
+  # ==============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: taxbridge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-taxbridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taxbridge_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-taxbridge}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./packages/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-taxbridge}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxbridge-network
+
+  # ==============================================
+  # Redis (BullMQ Queue Backend)
+  # ==============================================
+  redis:
+    image: redis:7-alpine
+    container_name: taxbridge-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - taxbridge-network
+
+  # ==============================================
+  # NestJS API Backend
+  # ==============================================
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    container_name: taxbridge-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3001
+      
+      # Database
+      DATABASE_URL: postgres://${POSTGRES_USER:-taxbridge}:${POSTGRES_PASSWORD:-taxbridge_dev}@postgres:5432/${POSTGRES_DB:-taxbridge}
+      
+      # Redis
+      REDIS_URL: redis://redis:6379
+      
+      # Supabase Auth
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      
+      # BIR API
+      BIR_SANDBOX_MODE: ${BIR_SANDBOX_MODE:-true}
+      BIR_SANDBOX_URL: ${BIR_SANDBOX_URL:-https://eis-sandbox.bir.gov.ph/api/v1}
+      BIR_API_KEY: ${BIR_API_KEY}
+      
+      # Email (Resend)
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM:-notifications@taxbridge.ph}
+      
+      # JWS Signing Key (development only)
+      JWS_PRIVATE_KEY: ${JWS_PRIVATE_KEY}
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/api/node_modules
+    ports:
+      - "${API_PORT:-3001}:3001"
+    networks:
+      - taxbridge-network
+
+  # ==============================================
+  # Next.js Frontend
+  # ==============================================
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: development
+    container_name: taxbridge-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      
+      # API
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      
+      # Supabase
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./packages:/app/packages
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/web/.next
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    networks:
+      - taxbridge-network
+
+  # ==============================================
+  # BullMQ Dashboard (Development Only)
+  # ==============================================
+  bull-board:
+    image: deadly0/bull-board
+    container_name: taxbridge-bull-board
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      BULL_PREFIX: bull
+    ports:
+      - "${BULL_BOARD_PORT:-3002}:3000"
+    networks:
+      - taxbridge-network
+    profiles:
+      - dev
+
+# ==============================================
+# Networks
+# ==============================================
+networks:
+  taxbridge-network:
+    driver: bridge
+
+# ==============================================
+# Volumes
+# ==============================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+

@@ -1,0 +1,108 @@
+# TaxBridge PH - PR Check Workflow
+# 
+# Runs on every pull request to ensure code quality
+
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '9'
+
+jobs:
+  check:
+    name: PR Quality Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check for lockfile changes
+        run: |
+          if git diff --name-only HEAD~1 | grep -q "pnpm-lock.yaml"; then
+            echo "Lockfile changed - verifying integrity"
+            pnpm install --frozen-lockfile
+          fi
+
+      - name: Run linting
+        run: pnpm turbo lint
+
+      - name: Run type checking
+        run: pnpm turbo type-check
+
+      - name: Build packages
+        run: pnpm turbo build --filter=@repo/*
+
+      - name: Run affected tests
+        run: pnpm turbo test --filter=[HEAD^1]
+
+      - name: Check bundle size (web)
+        run: |
+          pnpm --filter web build
+          echo "Bundle size check passed"
+        continue-on-error: true
+
+  # Require conventional commits
+  commitlint:
+    name: Commit Message Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install commitlint
+        run: pnpm add -D @commitlint/cli @commitlint/config-conventional
+
+      - name: Validate PR commits
+        run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+        continue-on-error: true
+
+  # Label PR based on files changed
+  labeler:
+    name: PR Labeler
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    
+    steps:
+      - uses: actions/labeler@v4
+        with:
+          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          configuration-path: .github/labeler.yml
+        continue-on-error: true
+

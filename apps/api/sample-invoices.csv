@@ -1,0 +1,4 @@
+invoiceNumber,issueDate,sellerTin,buyerTin,items,totalAmount
+INV-001,2024-01-15T10:30:00Z,123456789012,987654321098,"[{""description"":""Widget A"",""quantity"":""10"",""unitPrice"":""100.00"",""amount"":""1000.00"",""vat"":""120.00""}]",1120.00
+INV-002,2024-01-16T14:00:00Z,123456789012,111222333444,"[{""description"":""Service B"",""quantity"":""1"",""unitPrice"":""5000.00"",""amount"":""5000.00"",""vat"":""600.00""}]",5600.00
+

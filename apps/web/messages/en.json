@@ -1,0 +1,45 @@
+{
+  "Settings": {
+    "title": "Settings",
+    "subtitle": "Manage your preferences and system configuration",
+    "tabs": {
+      "notifications": "Notifications",
+      "language": "Language & Localization",
+      "system": "System Defaults"
+    },
+    "notifications": {
+      "title": "Notification Preferences",
+      "deadline_warning": "Deadline Warning (48hr)",
+      "deadline_warning_desc": "Alert me when invoices approach the 72-hour transmission deadline",
+      "transmission_failure": "Transmission Failure",
+      "transmission_failure_desc": "Alert me when BIR transmission fails",
+      "key_expiry": "Key Expiry",
+      "key_expiry_desc": "Alert me when signing keys are about to expire",
+      "channels": "Notification Channels",
+      "email": "Email",
+      "in_app": "In-App",
+      "sms": "SMS",
+      "save": "Save Preferences"
+    },
+    "language": {
+      "title": "Language & Localization",
+      "select_language": "Select Language",
+      "english": "English",
+      "filipino": "Filipino",
+      "timezone": "Timezone",
+      "apply": "Apply Changes"
+    },
+    "system": {
+      "title": "System Defaults (Admin Only)",
+      "branch_code": "Default Branch Code",
+      "tax_code": "Default Tax Code",
+      "concurrency": "BullMQ Concurrency Limit",
+      "bir_endpoint": "BIR API Endpoint Override",
+      "bir_endpoint_placeholder": "Leave empty to use production endpoint",
+      "sandbox_mode": "Sandbox Mode",
+      "save": "Save System Settings"
+    }
+  }
+}
+
+

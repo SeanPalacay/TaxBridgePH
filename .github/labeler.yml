@@ -1,0 +1,58 @@
+# PR Labeler configuration
+
+# Frontend changes
+frontend:
+  - changed-files:
+    - any-glob-to-any-file: 'apps/web/**'
+
+# Backend changes  
+backend:
+  - changed-files:
+    - any-glob-to-any-file: 'apps/api/**'
+
+# Database changes
+database:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'packages/db/**'
+      - '**/*.sql'
+
+# Shared package changes
+shared:
+  - changed-files:
+    - any-glob-to-any-file: 'packages/shared/**'
+
+# DevOps changes
+devops:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '.github/**'
+      - 'docker-compose*.yml'
+      - '**/Dockerfile'
+      - '*.yaml'
+      - '*.yml'
+
+# Documentation
+documentation:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.md'
+      - 'docs/**'
+
+# Dependencies
+dependencies:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/package.json'
+      - 'pnpm-lock.yaml'
+
+# Tests
+tests:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.test.ts'
+      - '**/*.test.tsx'
+      - '**/*.spec.ts'
+      - '**/__tests__/**'
+      - '**/test/**'
+
